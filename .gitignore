@@ -1,0 +1,8 @@
+bin/
+lib/
+etc/
+include/
+.env
+share/
+chroma_db/
+pyvenv.cfg
