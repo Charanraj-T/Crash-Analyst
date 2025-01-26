@@ -43,7 +43,7 @@ def generate_poem_rag_chain(topic, vector):
         rag_chain -> rag chain
     """
     # Prompt
-    prompt = prompts.poem_generator_rag_prompt_from_hub()
+    prompt = prompts.poem_generator_rag_prompt()
 
     # LLM
     llm = models.create_chat_groq_model()
