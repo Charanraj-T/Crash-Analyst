@@ -1,6 +1,7 @@
 import streamlit as st
 import chains
 import vectordb
+import agents
 
 def poem_generator_app():
     """
@@ -32,8 +33,12 @@ def poem_generator_app():
           is_agent_enabled = st.checkbox("Check me to enable Agent")
 
           if submitted:
-              if is_rag_enabled:
-                   response = chains.generate_poem_rag_chain(topic, vectordatabase)
+              if is_rag_enabled and is_agent_enabled:
+                  response = agents.generate_poem_with_rag_agent(topic, vectordatabase)
+              elif is_agent_enabled:
+                  response = agents.generate_poem_with_agent(topic)
+              elif is_rag_enabled:
+                  response = chains.generate_poem_rag_chain(topic, vectordatabase)
               else:
                   response = chains.generate_poem_chain(topic)
              
