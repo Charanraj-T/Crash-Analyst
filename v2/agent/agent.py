@@ -1,42 +1,67 @@
-from langchain.agents import create_react_agent, AgentExecutor
+from langchain.agents import create_tool_calling_agent, AgentExecutor
+from langchain_core.prompts import ChatPromptTemplate
 
 from config import get_settings
-from core import LLMFactory, PromptTemplates
+from core import get_llm
 from rag import RAGRetriever
-from .tools import PoemTools
+from .tools import aggregator_tool
+
+SYSTEM_PROMPT = """You are an expert road safety analyst for a State Road Safety Authority.
+Answer questions about road accidents thoroughly and accurately.
+
+You have two tools over the uploaded accident data:
+- RAG_Retriever: finds a handful of individual records similar to the question. Use it for
+  lookups, e.g. "show me examples of..." or "what happened in this specific case".
+- Accident_Data_Aggregator: computes exact counts, totals, top-N rankings, or grouped summaries
+  over the ENTIRE dataset. Use it whenever the question needs a number or an overview across
+  many records, e.g. "how many...", "top N...", "summarize/analyze all...".
+
+Answer directly from your own knowledge only if neither tool is relevant."""
+
+NO_TOOLS_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", SYSTEM_PROMPT),
+    ("user", "{input}"),
+])
 
 
-class PoemAgent:
+class AccidentAnalysisAgent:
+    """Road accident analysis agent with optional RAG retrieval and dataset aggregation."""
 
-    def __init__(self, use_rag: bool = False):
-        self.llm = LLMFactory().get_llm()
-        self.use_rag = use_rag
+    def __init__(self, use_rag: bool = True):
+        self.llm = get_llm()
         self.settings = get_settings()
-        self.rag_retriever = RAGRetriever() if use_rag else None
+        self.use_rag = use_rag
 
-    def _build_tools(self, poem_generator: callable) -> list:
-        tools = [PoemTools.poem_generator_tool(poem_generator)]
-        if self.use_rag and self.rag_retriever:
-            tools.append(self.rag_retriever.as_tool())
+    def _build_tools(self) -> list:
+        if not self.use_rag:
+            return []
+        tools = [RAGRetriever().as_tool()]
+        agg = aggregator_tool()
+        if agg:
+            tools.append(agg)
         return tools
 
-    def generate(self, topic: str, poem_generator: callable) -> str:
-        tools = self._build_tools(poem_generator)
-        prompt = PromptTemplates.react_agent()
-
-        agent = create_react_agent(
-            llm=self.llm,
-            tools=tools,
-            prompt=prompt
-        )
-
+    def _run_with_tools(self, query: str, tools: list) -> str:
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", SYSTEM_PROMPT),
+            ("user", "{input}"),
+            ("placeholder", "{agent_scratchpad}"),
+        ])
+        agent = create_tool_calling_agent(llm=self.llm, tools=tools, prompt=prompt)
         executor = AgentExecutor(
             agent=agent,
             tools=tools,
             max_iterations=self.settings.max_iterations,
             handle_parsing_errors=True,
-            verbose=False
         )
+        return executor.invoke({"input": query}).get("output", "")
 
-        result = executor.invoke({"input": topic})
-        return result.get("output", "")
+    def analyze(self, query: str) -> str:
+        tools = self._build_tools()
+        if not tools:
+            return (NO_TOOLS_PROMPT | self.llm).invoke({"input": query}).content
+
+        try:
+            return self._run_with_tools(query, tools)
+        except Exception:
+            return (NO_TOOLS_PROMPT | self.llm).invoke({"input": query}).content

@@ -1,5 +1,4 @@
-from .llm import LLMFactory
-from .embeddings import EmbeddingFactory
-from .prompts import PromptTemplates
+from .llm import get_llm
+from .embeddings import get_embeddings
 
-__all__ = ["LLMFactory", "EmbeddingFactory", "PromptTemplates"]
+__all__ = ["get_llm", "get_embeddings"]

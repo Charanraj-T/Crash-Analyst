@@ -1,3 +1,3 @@
-from .app import PoemGeneratorUI
+from .app import AccidentAnalysisUI
 
-__all__ = ["PoemGeneratorUI"]
+__all__ = ["AccidentAnalysisUI"]
