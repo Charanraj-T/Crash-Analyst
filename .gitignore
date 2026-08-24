@@ -6,3 +6,4 @@ include/
 share/
 chroma_db/
 pyvenv.cfg
+.DS_Store
