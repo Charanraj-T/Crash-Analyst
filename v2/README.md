@@ -21,7 +21,7 @@ v2/
 ├── agent/           # Tool-calling agent + tools (RAG retriever, pandas aggregator)
 ├── ui/              # Streamlit app
 ├── utils/           # Logging helper
-├── data/            # Sample dataset
+├── data/            # Place a dataset CSV here (see Dataset section) — not bundled
 ├── test_flows.py    # Smoke tests for the main flows
 └── requirements.txt
 ```
@@ -51,8 +51,13 @@ Optional settings (see `config/settings.py` for defaults): `MAX_ITERATIONS`, `CH
 
 ## Dataset
 
-A sample dataset lives at `data/indian_roads_dataset.csv`
-([source](https://www.kaggle.com/datasets/sehaj1104/indian-road-accident-dataset-20222025/data)). Upload any CSV with a similar row-per-accident shape through the Data tab.
+No sample dataset is bundled. If you want one to try the app with:
+
+1. Download the Indian Road Accident Dataset from [Kaggle](https://www.kaggle.com/datasets/sehaj1104/indian-road-accident-dataset-20222025/data).
+2. Place the CSV in `data/` (create the folder if it doesn't exist).
+3. Upload it through the **Data** tab to ingest it.
+
+Any CSV with a similar row-per-accident shape works — the dataset isn't hardcoded anywhere.
 
 ## Tech Stack
 
