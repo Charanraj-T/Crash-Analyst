@@ -20,8 +20,6 @@ class AccidentAnalysisUI:
         self.logger = log_config()
         if "messages" not in st.session_state:
             st.session_state.messages = []
-        if "use_rag" not in st.session_state:
-            st.session_state.use_rag = True
         if "data_records" not in st.session_state:
             try:
                 st.session_state.data_records = vectorstore.count()
@@ -78,9 +76,6 @@ class AccidentAnalysisUI:
             st.rerun()
 
     def _chat_section(self):
-        if st.session_state.data_records:
-            st.caption(f"RAG context: {st.session_state.data_records:,} records loaded")
-
         for message in st.session_state.messages:
             with st.chat_message(message["role"]):
                 st.write(message["content"])
@@ -93,8 +88,7 @@ class AccidentAnalysisUI:
             with st.chat_message("assistant"):
                 with st.spinner("Analyzing..."):
                     try:
-                        use_rag = st.session_state.use_rag and st.session_state.data_records > 0
-                        agent = AccidentAnalysisAgent(use_rag=use_rag)
+                        agent = AccidentAnalysisAgent()
                         result = agent.analyze(query)
                         st.write(result)
                         st.session_state.messages.append({"role": "assistant", "content": result})
@@ -108,25 +102,6 @@ class AccidentAnalysisUI:
 
         with st.sidebar:
             page = st.radio("Navigate", ["Chat", "Data"], label_visibility="collapsed")
-
-            st.divider()
-            st.header("Settings")
-
-            if st.button("Clear chat", use_container_width=True):
-                st.session_state.messages = []
-                st.rerun()
-
-            st.toggle(
-                "Use RAG",
-                key="use_rag",
-                help="Ground answers in the uploaded data instead of the model's own knowledge.",
-                disabled=st.session_state.data_records == 0,
-            )
-            if st.session_state.data_records == 0:
-                st.caption("Upload data in the Data tab to enable RAG.")
-
-            st.divider()
-            st.caption("Powered by LangChain + Groq")
 
         st.title("Road Safety Analysis")
 

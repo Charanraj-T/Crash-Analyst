@@ -3,7 +3,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from config import get_settings
 from core import get_llm
-from rag import RAGRetriever
+from rag import RAGRetriever, vectorstore
 from .tools import aggregator_tool
 
 SYSTEM_PROMPT = """You are an expert road safety analyst for a State Road Safety Authority.
@@ -27,13 +27,12 @@ NO_TOOLS_PROMPT = ChatPromptTemplate.from_messages([
 class AccidentAnalysisAgent:
     """Road accident analysis agent with optional RAG retrieval and dataset aggregation."""
 
-    def __init__(self, use_rag: bool = True):
+    def __init__(self):
         self.llm = get_llm()
         self.settings = get_settings()
-        self.use_rag = use_rag
 
     def _build_tools(self) -> list:
-        if not self.use_rag:
+        if vectorstore.count() == 0:
             return []
         tools = [RAGRetriever().as_tool()]
         agg = aggregator_tool()

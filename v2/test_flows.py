@@ -54,14 +54,9 @@ def test_rag_retriever():
     print("RAG retriever OK")
 
 
-def test_agent_without_rag():
-    AccidentAnalysisAgent(use_rag=False)
-    print("Agent (no RAG) OK")
-
-
-def test_agent_with_rag():
-    AccidentAnalysisAgent(use_rag=True)
-    print("Agent (with RAG) OK")
+def test_agent_initialization():
+    AccidentAnalysisAgent()
+    print("Agent OK")
 
 
 def test_simple_query():
@@ -77,8 +72,7 @@ TESTS = [
     ("Vector store init", test_vectorstore_initialization),
     ("Document processing", test_document_processing),
     ("RAG retriever", test_rag_retriever),
-    ("Agent (no RAG)", test_agent_without_rag),
-    ("Agent (with RAG)", test_agent_with_rag),
+    ("Agent init", test_agent_initialization),
     ("Simple query", test_simple_query),
 ]
 

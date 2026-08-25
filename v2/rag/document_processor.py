@@ -24,8 +24,3 @@ class DocumentProcessor:
         ]
         logger.info("Processed %d accident records from %s", len(documents), source)
         return documents
-
-    @staticmethod
-    def process_csv(file_path: str) -> list[Document]:
-        df = pd.read_csv(file_path)
-        return DocumentProcessor.process_dataframe(df, source=file_path)
