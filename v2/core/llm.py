@@ -12,7 +12,7 @@ os.environ["no_proxy"] = "*"
 def get_llm() -> ChatGroq:
     settings = get_settings()
     return ChatGroq(
-        model="qwen/qwen3.6-27b",
+        model=settings.groq_model,
         temperature=0.7,
         max_tokens=2048,
         max_retries=1,
